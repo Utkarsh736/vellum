@@ -7,7 +7,7 @@ Tauri v2 + React + TypeScript + Tailwind frontend for Vellum. Talks to the share
 - Rust 1.77+ ([rustup](https://rustup.rs/))
 - Node.js 18+
 - **macOS:** Xcode Command Line Tools
-- **Linux:** `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, and related WebKit/GTK packages (exact names depend on distro)
+- **Linux:** `libwebkit2gtk-4.1-dev` and `libgtk-3-dev` to build. The AppImage does **not** bundle WebKitGTK, so running it needs `libwebkit2gtk-4.1` on the host — i.e. Ubuntu 24.04+, Fedora 40+, or Debian 13+.
 - **Windows:** Visual Studio Build Tools (C++), WebView2
 
 ## Run
@@ -25,6 +25,8 @@ npm run tauri build
 ```
 
 Installers land under `src-tauri/target/release/bundle/` (`.dmg` / `.app` on macOS, AppImage and `.deb` on Linux, etc.).
+
+AppImages need FUSE 2 (`libfuse2`) on the host; if it isn't installed, run `./Vellum_*.AppImage --appimage-extract-and-run` instead.
 
 Frontend-only typecheck + Vite build (no native shell):
 
