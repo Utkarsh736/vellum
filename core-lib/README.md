@@ -6,7 +6,7 @@ bindings for Android.
 
 - **Crate:** `vellum-core` · **Library:** `vellum_core` (lib + cdylib + staticlib)
 - **Toolchain:** Rust 2021 edition, verified with rustc 1.99 / cargo 1.99
-- **Status:** Step 1 complete — `cargo test` green (17 tests), Kotlin bindings generated
+- **Status:** Step 1 complete — `cargo test` green (19 tests), Kotlin bindings generated
 
 ## Privacy guarantees (by construction)
 
@@ -134,7 +134,7 @@ fn get_library(state: tauri::State<'_, Arc<VellumLibrary>>) -> Result<Vec<Book>,
 ## Building and testing
 
 ```bash
-cargo test                    # 17 integration tests, no network, no fixtures on disk
+cargo test                    # 19 integration tests, no network, no fixtures on disk
 cargo build --release --lib   # build the core (desktop dep + host .so for bindgen)
 ../scripts/generate-android-bindings.sh   # regenerate Kotlin bindings
 ```

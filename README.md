@@ -81,4 +81,4 @@ See [android/README.md](android/README.md) for UniFFI regeneration and SAF detai
 
 ## License
 
-MIT OR Apache-2.0 (see `core-lib/Cargo.toml`). Bundled fonts are under their respective OFL licenses.
+MIT (see `LICENSE`). Bundled fonts are under their respective OFL licenses.
