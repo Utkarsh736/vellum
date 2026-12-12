@@ -51,7 +51,7 @@ cargo test
 cd desktop
 npm install
 npm run tauri dev          # development
-npm run tauri build        # production bundle (.dmg / AppImage / etc.)
+npm run tauri build        # production bundle (.dmg / AppImage / .deb / etc.)
 ```
 
 See [desktop/README.md](desktop/README.md) for platform packages and privacy notes.

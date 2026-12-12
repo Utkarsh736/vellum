@@ -24,7 +24,7 @@ npm run tauri dev
 npm run tauri build
 ```
 
-Installers land under `src-tauri/target/release/bundle/` (`.dmg` / `.app` on macOS, AppImage on Linux, etc.).
+Installers land under `src-tauri/target/release/bundle/` (`.dmg` / `.app` on macOS, AppImage and `.deb` on Linux, etc.).
 
 Frontend-only typecheck + Vite build (no native shell):
 
