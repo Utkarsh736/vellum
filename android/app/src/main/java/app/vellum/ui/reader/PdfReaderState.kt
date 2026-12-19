@@ -29,7 +29,7 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * PDF reader engine (Step 4): owns the PdfRenderer + a ±1 page bitmap
+ * PDF reader engine: owns the PdfRenderer + a ±1 page bitmap
  * window, and persists progress with the shared 1.2 s debounce.
  *
  * PdfRenderer is not thread-safe — every renderer call happens behind
@@ -147,7 +147,7 @@ class PdfReaderState(
         }
     }
 
-    // ---- Progress (Step 4 contract) --------------------------------------
+    // ---- Progress --------------------------------------
 
     private fun scheduleProgress(page: Int) {
         if (closed.get() || pageCount == 0) return

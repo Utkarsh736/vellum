@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * EPUB reader engine (Step 4): hardened WebView + epub.js, byte-fed in
+ * EPUB reader engine: hardened WebView + epub.js, byte-fed in
  * chunks from the SAF document (the book is never written to disk).
  *
  * Hardening summary:
@@ -192,7 +192,7 @@ class EpubReaderState(
         if (started) webView?.evaluateJavascript(js, null)
     }
 
-    // ---- Progress (Step 4 contract) ------------------------------------------
+    // ---- Progress ------------------------------------------
 
     private inner class Bridge {
         @JavascriptInterface

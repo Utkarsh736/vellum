@@ -1,5 +1,5 @@
 /**
- * PDF reader (Step 2/4): pdf.js single-page view with fit-width zoom,
+ * PDF reader: pdf.js single-page view with fit-width zoom,
  * page navigation, keyboard support and debounced progress persistence.
  */
 import { useCallback, useEffect, useRef, useState } from "react";

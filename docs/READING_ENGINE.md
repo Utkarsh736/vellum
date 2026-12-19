@@ -1,4 +1,4 @@
-# Vellum Reading Engine — Cross-Platform Contract (Step 4)
+# Vellum Reading Engine — Cross-Platform Contract
 
 This document defines the shared reading-engine behavior implemented by both
 frontends. The Rust core (`vellum-core`) stores the results; everything in

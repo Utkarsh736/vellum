@@ -41,7 +41,7 @@ export function Toolbar({
   const searchRef = useRef<HTMLInputElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
-  // "/" focuses search (Step 5 keyboard pass) — unless typing in a field.
+  // "/" focuses search — unless typing in a field.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (

@@ -163,7 +163,7 @@ impl VellumLibrary {
     }
 
     /// Persist reading progress. Called by the readers' debounced save
-    /// (Step 4) and on book close.
+    /// and on book close.
     ///
     /// `percent` is clamped to `0.0..=1.0` (readers can emit slight
     /// overshoot at the end of a book); non-finite values become `0.0`.

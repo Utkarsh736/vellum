@@ -1,4 +1,4 @@
-# Vellum Accessibility Statement (Step 5)
+# Vellum Accessibility Statement
 
 Vellum targets **WCAG 2.2 AA** on both platforms. This document maps the
 product rules to concrete implementations and lists known gaps.

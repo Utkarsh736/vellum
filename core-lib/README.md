@@ -6,7 +6,7 @@ bindings for Android.
 
 - **Crate:** `vellum-core` · **Library:** `vellum_core` (lib + cdylib + staticlib)
 - **Toolchain:** Rust 2021 edition, verified with rustc 1.99 / cargo 1.99
-- **Status:** Step 1 complete — `cargo test` green (19 tests), Kotlin bindings generated
+- **Status:** `cargo test` green (20 tests), Kotlin bindings generated
 
 ## Privacy guarantees (by construction)
 
@@ -75,7 +75,7 @@ Titles are never empty. Errors are the `VellumError` enum (`Io`, `Database`,
 `InvalidArgument`) — a Kotlin sealed class on Android, JSON `{"kind": ...}`
 on desktop.
 
-## Android integration (Step 3)
+## Android integration
 
 Generated bindings live at `../generated/kotlin/app/vellum/core/vellum_core.kt`
 (regenerate with `../scripts/generate-android-bindings.sh`). Usage:
@@ -115,13 +115,13 @@ Setup required in the Android project:
    flavor) — the generated bindings load `libvellum_core.so` through it.
 3. Copy `generated/kotlin/app/vellum/core/` into your Kotlin sources.
 
-## Desktop integration (Step 2 preview)
+## Desktop integration
 
 Tauri uses the crate directly as a path dependency — no FFI, no serialization
 glue (all records already derive `serde::Serialize`):
 
 ```rust
-// src-tauri/src/lib.rs (Step 2)
+// src-tauri/src/lib.rs
 use vellum_core::{VellumLibrary, Book};
 use std::sync::Arc;
 

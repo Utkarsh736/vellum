@@ -1,5 +1,5 @@
 /**
- * Windowed rendering for the cover grid (Step 5: virtualized lists).
+ * Windowed rendering for the cover grid.
  *
  * A plain CSS grid renders every card — with a large library that means
  * thousands of <img> elements. This hook computes the column count from the

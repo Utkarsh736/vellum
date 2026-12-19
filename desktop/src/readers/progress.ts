@@ -1,5 +1,5 @@
 /**
- * Vellum reading engine — progress persistence (Step 4).
+ * Vellum reading engine — progress persistence.
  *
  * Contract (shared with the Android reader, see docs/READING_ENGINE.md):
  *  - Readers emit (percent, location) on every *displayed* change.

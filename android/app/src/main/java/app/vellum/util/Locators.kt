@@ -34,5 +34,5 @@ object Locators {
     }
 }
 
-/** Shared debounce interval for progress persistence (Step 4 contract). */
+/** Shared debounce interval for progress persistence. */
 const val PROGRESS_DEBOUNCE_MS = 1200L

@@ -1,5 +1,5 @@
 /**
- * EPUB reader (Step 2/4): epub.js paginated rendition with the Paper reading
+ * EPUB reader: epub.js paginated rendition with the Paper reading
  * theme (serif 18px / 1.6), font-size controls, keyboard nav and debounced
  * progress persistence via EPUB CFI locators.
  *
