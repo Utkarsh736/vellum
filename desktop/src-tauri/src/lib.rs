@@ -107,8 +107,17 @@ fn book_file_exists(book: Book, state: State<'_, AppState>) -> bool {
 }
 
 /// Stream a book file to the webview as raw bytes (zero-copy IPC).
+///
+/// The path must match a book registered in the library — anything else is
+/// rejected, so a compromised renderer cannot use this command to read
+/// arbitrary files from disk.
 #[tauri::command]
-fn read_book_file(path: String) -> Result<Response, VellumError> {
+fn read_book_file(path: String, state: State<'_, AppState>) -> Result<Response, VellumError> {
+    if state.library.book_by_path(&path)?.is_none() {
+        return Err(VellumError::InvalidArgument {
+            message: format!("path is not in the library: {path}"),
+        });
+    }
     let bytes = std::fs::read(&path).map_err(|e| VellumError::Io {
         path,
         message: e.to_string(),

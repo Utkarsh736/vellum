@@ -315,6 +315,23 @@ fn library_add_get_roundtrip() {
 }
 
 #[test]
+fn library_book_by_path() {
+    let env = Env::new();
+    let lib = env.lib();
+
+    let path = env.write_epub_fixture("vellum-test.epub");
+    let book = lib.add_book(path.clone(), None, None).unwrap();
+
+    let found = lib.book_by_path(&path).unwrap().expect("book by path");
+    assert_eq!(found.id, book.id);
+    assert_eq!(found.file_path, path);
+
+    // Unregistered paths are what the desktop read_book_file guard rejects.
+    assert!(lib.book_by_path("/etc/hostname").unwrap().is_none());
+    assert!(lib.book_by_path("").unwrap().is_none());
+}
+
+#[test]
 fn library_progress_upsert_and_join() {
     let env = Env::new();
     let lib = env.lib();

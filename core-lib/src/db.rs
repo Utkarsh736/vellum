@@ -131,6 +131,18 @@ pub fn get_book(conn: &Connection, id: i64) -> Result<Option<Book>> {
         .map_err(VellumError::from)
 }
 
+/// Look up a single book by its file path / SAF URI.
+pub fn get_book_by_path(conn: &Connection, file_path: &str) -> Result<Option<Book>> {
+    let sql = format!(
+        "SELECT {BOOK_COLUMNS} FROM books b \
+         LEFT JOIN reading_progress p ON p.book_id = b.id \
+         WHERE b.file_path = ?1"
+    );
+    conn.query_row(&sql, params![file_path], row_to_book)
+        .optional()
+        .map_err(VellumError::from)
+}
+
 /// All books, newest first, joined with progress for the library grid.
 pub fn list_books(conn: &Connection) -> Result<Vec<Book>> {
     let sql = format!(

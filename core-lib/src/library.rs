@@ -301,6 +301,16 @@ impl VellumLibrary {
 }
 
 impl VellumLibrary {
+    /// Fetch a single book by its file path / SAF URI.
+    ///
+    /// Desktop-only helper (not exported over UniFFI): the Tauri
+    /// `read_book_file` command uses it to refuse requests for paths that
+    /// are not registered in the library.
+    pub fn book_by_path(&self, file_path: &str) -> Result<Option<Book>> {
+        let conn = self.lock()?;
+        db::get_book_by_path(&conn, file_path)
+    }
+
     fn lock(&self) -> Result<std::sync::MutexGuard<'_, Connection>> {
         self.conn.lock().map_err(|_| VellumError::Database {
             message: "library mutex poisoned".to_string(),
