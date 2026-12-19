@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.77"
 description = "Vellum shared core: local-first book library, PDF/EPUB metadata extraction, reading progress"
-license = "MIT OR Apache-2.0"
+license = "MIT"
 keywords = ["epub", "pdf", "ebook", "reader", "local-first"]
 categories = ["database", "parser-implementations"]
 
