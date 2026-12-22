@@ -19,11 +19,20 @@ pub struct AppState {
     pub library: VellumLibrary,
 }
 
-/// Result of a batch import: duplicates are skipped, not fatal.
+/// One file that could not be imported (missing, corrupt, ...).
+#[derive(serde::Serialize)]
+pub struct FailedImport {
+    pub path: String,
+    pub message: String,
+}
+
+/// Result of a batch import: duplicates are skipped and failures are
+/// collected per-file — neither aborts the rest of the batch.
 #[derive(serde::Serialize)]
 pub struct AddBooksResult {
     pub added: Vec<Book>,
     pub skipped: Vec<String>,
+    pub failed: Vec<FailedImport>,
 }
 
 #[tauri::command]
@@ -43,15 +52,24 @@ fn get_book(book_id: i64, state: State<'_, AppState>) -> Result<Book, VellumErro
 fn add_books(paths: Vec<String>, state: State<'_, AppState>) -> Result<AddBooksResult, VellumError> {
     let mut added = Vec::new();
     let mut skipped = Vec::new();
+    let mut failed = Vec::new();
     for path in paths {
         match state.library.add_book(path.clone(), None, None) {
             Ok(book) => added.push(book),
             // Already imported — a silent skip, the UI surfaces a toast.
             Err(VellumError::BookAlreadyExists { .. }) => skipped.push(path),
-            Err(e) => return Err(e),
+            // One bad file must not lose the rest of the batch.
+            Err(e) => failed.push(FailedImport {
+                path,
+                message: e.to_string(),
+            }),
         }
     }
-    Ok(AddBooksResult { added, skipped })
+    Ok(AddBooksResult {
+        added,
+        skipped,
+        failed,
+    })
 }
 
 #[tauri::command]
@@ -98,6 +116,24 @@ fn update_book_path(
     new_path: String,
     state: State<'_, AppState>,
 ) -> Result<Book, VellumError> {
+    let book = state
+        .library
+        .get_book(book_id)?
+        .ok_or(VellumError::BookNotFound { id: book_id })?;
+    // Desktop paths are real files (unlike Android `content://` URIs, which
+    // only the platform can check): refuse to re-point the library row at a
+    // missing, corrupt, or wrong-format file. `extract_metadata_from_path`
+    // surfaces Io / UnsupportedFormat / CorruptFile for exactly those cases.
+    let meta = vellum_core::extract_metadata_from_path(new_path.clone())?;
+    if meta.format != book.format {
+        return Err(VellumError::InvalidArgument {
+            message: format!(
+                "that file is not a {} file like “{}”",
+                book.format.as_str(),
+                book.title
+            ),
+        });
+    }
     state.library.update_book_path(book_id, new_path)
 }
 

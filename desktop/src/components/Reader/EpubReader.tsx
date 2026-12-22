@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ePub, { type Book, type Rendition, type RelocatedLocation } from "epubjs";
 import type { Book as BookRecord } from "../../lib/types";
 import { readBookFile } from "../../lib/tauri";
+import { formatError } from "../../lib/format";
 import {
   ProgressSaver,
   decodeLocation,
@@ -124,8 +125,7 @@ export function EpubReader({ book, onBack }: Props) {
         if (cancelled) return;
         setLoad({
           phase: "error",
-          message:
-            e instanceof Error ? e.message : "Could not open this EPUB.",
+          message: formatError(e),
         });
       }
     })();
@@ -175,6 +175,20 @@ export function EpubReader({ book, onBack }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Flush pending progress before leaving, so the library refresh that
+  // follows the unmount cannot race (and lose) the last page turn.
+  const handleBack = useCallback(async () => {
+    await saverRef.current?.flush();
+    onBack();
+  }, [onBack]);
+
+  // Best-effort final flush if the window is closed mid-reading.
+  useEffect(() => {
+    const onUnload = () => void saverRef.current?.flush();
+    window.addEventListener("beforeunload", onUnload);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, []);
+
   const shrink = useCallback(
     () => setFontSize((s) => Math.max(MIN_FONT, s - 1)),
     [],
@@ -202,7 +216,7 @@ export function EpubReader({ book, onBack }: Props) {
     <ReaderShell
       title={book.title}
       subtitle={`${book.author ?? "Unknown author"} · EPUB`}
-      onBack={onBack}
+      onBack={() => void handleBack()}
       actions={actions}
     >
       <div

@@ -49,3 +49,38 @@ export function bytesToBase64(bytes: Uint8Array): string {
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");
 }
+
+/**
+ * Render an unknown thrown value as a readable message. Tauri invoke
+ * failures arrive as plain `VellumErrorPayload` objects (`{kind, ...}`),
+ * not `Error` instances — `String(e)` on those gives "[object Object]".
+ * Mirrors the Rust `Display` impls in core-lib/src/error.rs.
+ */
+export function formatError(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  if (typeof e === "object" && e != null) {
+    const p = e as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === "string" ? v : "");
+    switch (p.kind) {
+      case "io":
+        return `Could not read \`${str(p.path)}\`: ${str(p.message) || "unknown error"}`;
+      case "database":
+        return `Database error: ${str(p.message) || "unknown error"}`;
+      case "unsupported_format":
+        return `Unsupported book format: \`${str(p.path)}\` (only PDF and EPUB)`;
+      case "book_already_exists":
+        return `This book is already in the library: \`${str(p.path)}\``;
+      case "corrupt_file":
+        return `Corrupt or unreadable book file \`${str(p.path)}\`${str(p.message) ? `: ${str(p.message)}` : ""}`;
+      case "book_not_found":
+        return `No book with id ${String(p.id ?? "?")}`;
+      case "invalid_argument":
+        return str(p.message) || "Invalid argument";
+      default:
+        if (str(p.message)) return str(p.message);
+        if (typeof p.kind === "string") return `Library error (${p.kind})`;
+        return "Unknown error";
+    }
+  }
+  return String(e);
+}
