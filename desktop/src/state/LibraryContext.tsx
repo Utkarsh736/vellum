@@ -12,6 +12,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { open } from "@tauri-apps/plugin-dialog";
 import * as api from "../lib/tauri";
 import type { Book } from "../lib/types";
 import { bytesToBase64, fileName, formatError } from "../lib/format";
@@ -83,16 +84,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       if (coverJobs.current.has(book.id)) return;
       coverJobs.current.add(book.id);
       try {
-        const { getDocument, GlobalWorkerOptions } = await import(
-          "pdfjs-dist"
-        );
-        const workerUrl = (
-          await import("pdfjs-dist/build/pdf.worker.min.mjs?url")
-        ).default;
-        GlobalWorkerOptions.workerSrc = workerUrl;
+        // Reuse the shared pdf.js setup (worker already configured there)
+        // instead of re-importing and re-configuring pdfjs-dist here.
+        const { pdfjsLib } = await import("../readers/pdfSetup");
 
         const data = new Uint8Array(await api.readBookFile(book.file_path));
-        const doc = await getDocument({
+        const doc = await pdfjsLib.getDocument({
           data,
           // Encrypted PDFs are out of scope — surface as a no-cover, not an error.
           isEvalSupported: false,
@@ -175,7 +172,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   );
 
   const addFromPicker = useCallback(async () => {
-    const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({
       multiple: true,
       title: "Add books to Vellum",

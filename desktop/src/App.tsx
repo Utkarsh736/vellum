@@ -5,6 +5,7 @@
  * reader replacing the whole content area when a book is open.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import type { Book } from "./lib/types";
 import { bookFileExists } from "./lib/tauri";
 import { fileName, isFinished, isReading } from "./lib/format";
@@ -119,17 +120,12 @@ function Shell() {
   useEffect(() => {
     let unlisten: (() => void) | null = null;
     let active = true;
-    (async () => {
-      const { listen } = await import("@tauri-apps/api/event");
-      const stop = await listen<{ paths: string[] }>(
-        "tauri://drag-drop",
-        (e) => {
-          void addFromPaths(e.payload.paths ?? []);
-        },
-      );
+    void listen<{ paths: string[] }>("tauri://drag-drop", (e) => {
+      void addFromPaths(e.payload.paths ?? []);
+    }).then((stop) => {
       if (!active) stop();
       else unlisten = stop;
-    })();
+    });
     return () => {
       active = false;
       unlisten?.();

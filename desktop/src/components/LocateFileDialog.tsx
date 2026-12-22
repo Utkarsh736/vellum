@@ -4,8 +4,10 @@
  * re-pointed via core.update_book_path — id, cover and progress survive.
  */
 import { useEffect, useRef } from "react";
+import { open } from "@tauri-apps/plugin-dialog";
 import type { Book } from "../lib/types";
 import { formatError } from "../lib/format";
+import { updateBookPath } from "../lib/tauri";
 import { IconSearch } from "./icons";
 
 interface Props {
@@ -34,7 +36,6 @@ export function LocateFileDialog({
   }, [onCancel]);
 
   const pick = async () => {
-    const { open } = await import("@tauri-apps/plugin-dialog");
     const picked = await open({
       multiple: false,
       title: `Locate “${book.title}”`,
@@ -42,7 +43,6 @@ export function LocateFileDialog({
     });
     if (typeof picked !== "string") return;
     try {
-      const { updateBookPath } = await import("../lib/tauri");
       onResolved(await updateBookPath(book.id, picked));
     } catch (e) {
       onError(formatError(e));
