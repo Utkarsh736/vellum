@@ -36,6 +36,9 @@ export function PdfReader({ book, onBack }: Props) {
   const [totalPages, setTotalPages] = useState(0);
   const [zoom, setZoom] = useState(1); // multiplier over fit-width
   const [rendering, setRendering] = useState(false);
+  // Container width in px — bump (debounced) on resize so the fit-width
+  // render effect below re-runs when the window/container changes size.
+  const [containerWidth, setContainerWidth] = useState(0);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -116,6 +119,31 @@ export function PdfReader({ book, onBack }: Props) {
   const goPrev = useCallback(() => goToPage(pageNum - 1), [goToPage, pageNum]);
   const goNext = useCallback(() => goToPage(pageNum + 1), [goToPage, pageNum]);
 
+  // ---- Resize handling ------------------------------------------------------
+  // The scroll container only exists once the document is ready, so attach
+  // the observer whenever the load state changes (same pattern as the
+  // document-destroy effect above). Debounced, like EpubReader's resize.
+  useEffect(() => {
+    if (state.phase !== "ready") return;
+    const container = scrollRef.current;
+    if (!container) return;
+    setContainerWidth(container.clientWidth);
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const ro = new ResizeObserver(() => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const w = container.clientWidth;
+        setContainerWidth((prev) => (Math.abs(prev - w) > 1 ? w : prev));
+      }, 120);
+    });
+    ro.observe(container);
+    return () => {
+      ro.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [state]);
+
   // ---- Rendering ----------------------------------------------------------
   useEffect(() => {
     if (state.phase !== "ready") return;
@@ -163,7 +191,7 @@ export function PdfReader({ book, onBack }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [state, pageNum, zoom]);
+  }, [state, pageNum, zoom, containerWidth]);
 
   // Flush pending progress before leaving, so the library refresh that
   // follows the unmount cannot race (and lose) the last page turn.
