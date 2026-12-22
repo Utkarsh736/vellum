@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef } from "react";
 import type { Book } from "../lib/types";
+import { formatError } from "../lib/format";
 import { IconSearch } from "./icons";
 
 interface Props {
@@ -44,7 +45,7 @@ export function LocateFileDialog({
       const { updateBookPath } = await import("../lib/tauri");
       onResolved(await updateBookPath(book.id, picked));
     } catch (e) {
-      onError(e instanceof Error ? e.message : String(e));
+      onError(formatError(e));
     }
   };
 

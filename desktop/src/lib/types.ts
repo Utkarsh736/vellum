@@ -38,7 +38,13 @@ export interface VellumErrorPayload {
   [key: string]: unknown;
 }
 
+export interface FailedImport {
+  path: string;
+  message: string;
+}
+
 export interface AddBooksResult {
   added: Book[];
   skipped: string[];
+  failed: FailedImport[];
 }

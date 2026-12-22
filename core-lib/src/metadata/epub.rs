@@ -25,16 +25,18 @@ use crate::models::{BookFormat, BookMetadata, CoverImage};
 
 /// Extract EPUB metadata from in-memory bytes.
 pub fn extract(bytes: &[u8], source_name: &str) -> Result<BookMetadata> {
-    let mut archive = ZipArchive::new(Cursor::new(bytes))
-        .map_err(|e| corrupt(source_name, format!("not a valid EPUB (zip container): {e}")))?;
+    let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|e| {
+        corrupt(
+            source_name,
+            format!("not a valid EPUB (zip container): {e}"),
+        )
+    })?;
 
     // 1. Locate the OPF via container.xml. Slightly broken books without a
     //    container fall back to the conventional root location.
     let opf_path = match read_zip_entry(&mut archive, "META-INF/container.xml", source_name) {
-        Ok(container) => {
-            parse_container(&String::from_utf8_lossy(&container), source_name)?
-                .unwrap_or_else(|| "content.opf".to_string())
-        }
+        Ok(container) => parse_container(&String::from_utf8_lossy(&container), source_name)?
+            .unwrap_or_else(|| "content.opf".to_string()),
         Err(_) => "content.opf".to_string(),
     };
 
@@ -43,10 +45,11 @@ pub fn extract(bytes: &[u8], source_name: &str) -> Result<BookMetadata> {
     let opf = parse_opf(&String::from_utf8_lossy(&opf_bytes), source_name)?;
 
     // 3. Resolve the cover: EPUB 3 `properties` first, then EPUB 2 `<meta>`.
-    let cover_ref = opf
-        .cover_props_item
-        .clone()
-        .or_else(|| opf.cover_meta_id.as_ref().and_then(|id| opf.manifest.get(id).cloned()));
+    let cover_ref = opf.cover_props_item.clone().or_else(|| {
+        opf.cover_meta_id
+            .as_ref()
+            .and_then(|id| opf.manifest.get(id).cloned())
+    });
 
     let cover = cover_ref.and_then(|(href, media_type)| {
         let full = join_opf_href(&opf_path, &href);
@@ -103,16 +106,25 @@ fn read_zip_entry<R: Read + Seek>(
             entry_names
                 .into_iter()
                 .find(|n| wanted.contains(&n.to_lowercase()))
-                .ok_or_else(|| corrupt(source, format!("EPUB is missing required entry `{name}`")))?
+                .ok_or_else(|| {
+                    corrupt(source, format!("EPUB is missing required entry `{name}`"))
+                })?
         }
     };
 
-    let mut file = archive
-        .by_name(&matched)
-        .map_err(|e| corrupt(source, format!("could not read EPUB entry `{matched}`: {e}")))?;
+    let mut file = archive.by_name(&matched).map_err(|e| {
+        corrupt(
+            source,
+            format!("could not read EPUB entry `{matched}`: {e}"),
+        )
+    })?;
     let mut buf = Vec::new();
-    file.read_to_end(&mut buf)
-        .map_err(|e| corrupt(source, format!("could not read EPUB entry `{matched}`: {e}")))?;
+    file.read_to_end(&mut buf).map_err(|e| {
+        corrupt(
+            source,
+            format!("could not read EPUB entry `{matched}`: {e}"),
+        )
+    })?;
     Ok(buf)
 }
 
@@ -200,17 +212,15 @@ fn parse_opf(xml: &str, source: &str) -> Result<OpfData> {
 
     loop {
         match reader.read_event_into(&mut buf) {
-            Ok(Event::Start(e)) => {
-                match local_name(e.name()).as_slice() {
-                    b"metadata" => in_metadata = true,
-                    b"manifest" => in_manifest = true,
-                    b"title" if in_metadata => capture = Capture::Title,
-                    b"creator" if in_metadata => capture = Capture::Creator,
-                    b"item" if in_manifest => parse_item(&e, &mut data, source)?,
-                    b"meta" if in_metadata => parse_meta(&e, &mut data, source)?,
-                    _ => {}
-                }
-            }
+            Ok(Event::Start(e)) => match local_name(e.name()).as_slice() {
+                b"metadata" => in_metadata = true,
+                b"manifest" => in_manifest = true,
+                b"title" if in_metadata => capture = Capture::Title,
+                b"creator" if in_metadata => capture = Capture::Creator,
+                b"item" if in_manifest => parse_item(&e, &mut data, source)?,
+                b"meta" if in_metadata => parse_meta(&e, &mut data, source)?,
+                _ => {}
+            },
             Ok(Event::Empty(e)) => {
                 // Self-closing variants carry attributes only, no text.
                 match local_name(e.name()).as_slice() {
@@ -230,14 +240,12 @@ fn parse_opf(xml: &str, source: &str) -> Result<OpfData> {
                     Capture::None => {}
                 }
             }
-            Ok(Event::End(e)) => {
-                match local_name(e.name()).as_slice() {
-                    b"metadata" => in_metadata = false,
-                    b"manifest" => in_manifest = false,
-                    b"title" | b"creator" => capture = Capture::None,
-                    _ => {}
-                }
-            }
+            Ok(Event::End(e)) => match local_name(e.name()).as_slice() {
+                b"metadata" => in_metadata = false,
+                b"manifest" => in_manifest = false,
+                b"title" | b"creator" => capture = Capture::None,
+                _ => {}
+            },
             Ok(Event::Eof) => break,
             Err(err) => return Err(corrupt_xml(source, err)),
             _ => {}
@@ -280,8 +288,7 @@ fn parse_item(e: &BytesStart<'_>, data: &mut OpfData, source: &str) -> Result<()
     }
 
     if let (Some(id), Some(href)) = (id, href) {
-        let media_type =
-            media_type.unwrap_or_else(|| "application/octet-stream".to_string());
+        let media_type = media_type.unwrap_or_else(|| "application/octet-stream".to_string());
         // `properties` is a space-separated token list (EPUB 3).
         if let Some(props) = &properties {
             if props.split_whitespace().any(|p| p == "cover-image") {

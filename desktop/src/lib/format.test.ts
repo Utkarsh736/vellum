@@ -4,6 +4,7 @@ import {
   cx,
   fileName,
   formatAuthor,
+  formatError,
   formatPercent,
   isFinished,
   isReading,
@@ -68,6 +69,35 @@ describe("fileName", () => {
 
   it("returns bare names unchanged", () => {
     expect(fileName("noext")).toBe("noext");
+  });
+});
+
+describe("formatError", () => {
+  it("renders Error instances by message", () => {
+    expect(formatError(new Error("boom"))).toBe("boom");
+  });
+
+  it("renders Tauri VellumError payloads instead of [object Object]", () => {
+    expect(
+      formatError({ kind: "io", path: "/books/x.epub", message: "no such file" }),
+    ).toBe("Could not read `/books/x.epub`: no such file");
+    expect(formatError({ kind: "unsupported_format", path: "/books/x.mobi" })).toContain(
+      "Unsupported book format",
+    );
+    expect(formatError({ kind: "book_already_exists", path: "/books/x.pdf" })).toContain(
+      "already in the library",
+    );
+    expect(
+      formatError({ kind: "corrupt_file", path: "/books/x.pdf", message: "bad xref" }),
+    ).toBe("Corrupt or unreadable book file `/books/x.pdf`: bad xref");
+    expect(formatError({ kind: "invalid_argument", message: "nope" })).toBe("nope");
+    expect(formatError({ kind: "book_not_found", id: 7 })).toBe("No book with id 7");
+  });
+
+  it("falls back gracefully for anything else", () => {
+    expect(formatError("plain string")).toBe("plain string");
+    expect(formatError({ kind: "mystery" })).toBe("Library error (mystery)");
+    expect(formatError({ message: "custom" })).toBe("custom");
   });
 });
 

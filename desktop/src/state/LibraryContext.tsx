@@ -14,7 +14,7 @@ import {
 } from "react";
 import * as api from "../lib/tauri";
 import type { Book } from "../lib/types";
-import { bytesToBase64, fileName } from "../lib/format";
+import { bytesToBase64, fileName, formatError } from "../lib/format";
 
 export interface Toast {
   id: number;
@@ -61,7 +61,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     try {
       setBooks(await api.getLibrary());
     } catch (e) {
-      pushToast(errorMessage(e), "danger");
+      pushToast(formatError(e), "danger");
     }
   }, [pushToast]);
 
@@ -134,6 +134,13 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const addFromPaths = useCallback(
     async (paths: string[]) => {
       const bookPaths = paths.filter((p) => BOOK_EXTENSIONS.test(p));
+      const unsupported = paths.filter((p) => !BOOK_EXTENSIONS.test(p));
+      if (unsupported.length > 0) {
+        pushToast(
+          `Skipped ${unsupported.length} unsupported file(s) — only PDF and EPUB (${fileName(unsupported[0])})`,
+          "danger",
+        );
+      }
       if (bookPaths.length === 0) return;
       try {
         const result = await api.addBooks(bookPaths);
@@ -142,6 +149,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           pushToast(
             `Skipped ${result.skipped.length} already in library (${sample})`,
             "info",
+          );
+        }
+        if (result.failed.length > 0) {
+          pushToast(
+            `Couldn't add ${result.failed.length} file(s): ${result.failed[0].message}`,
+            "danger",
           );
         }
         if (result.added.length > 0) {
@@ -155,7 +168,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
           }
         }
       } catch (e) {
-        pushToast(errorMessage(e), "danger");
+        pushToast(formatError(e), "danger");
       }
     },
     [pushToast, refresh, renderPdfCover],
@@ -182,7 +195,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         setBooks((list) => list.filter((b) => b.id !== book.id));
         pushToast(`Removed “${book.title}” from library`, "info");
       } catch (e) {
-        pushToast(errorMessage(e), "danger");
+        pushToast(formatError(e), "danger");
       }
     },
     [pushToast],
@@ -224,11 +237,3 @@ export function useLibrary(): LibraryContextValue {
   return ctx;
 }
 
-function errorMessage(e: unknown): string {
-  if (typeof e === "object" && e != null) {
-    const payload = e as { message?: string; kind?: string };
-    if (payload.message) return String(payload.message);
-    if (payload.kind) return `Library error (${payload.kind})`;
-  }
-  return String(e);
-}

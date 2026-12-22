@@ -94,9 +94,7 @@ impl VellumLibrary {
 
         let conn = self.lock()?;
         if db::book_path_exists(&conn, &path_or_uri)? {
-            return Err(VellumError::BookAlreadyExists {
-                path: path_or_uri,
-            });
+            return Err(VellumError::BookAlreadyExists { path: path_or_uri });
         }
 
         let title = title_override
@@ -133,10 +131,7 @@ impl VellumLibrary {
     }
 
     /// Fetch a single book by id.
-    pub fn get_book(
-        &self,
-        book_id: i64,
-    ) -> std::result::Result<Option<Book>, VellumError> {
+    pub fn get_book(&self, book_id: i64) -> std::result::Result<Option<Book>, VellumError> {
         let conn = self.lock()?;
         db::get_book(&conn, book_id)
     }
@@ -149,9 +144,8 @@ impl VellumLibrary {
         delete_cover: bool,
     ) -> std::result::Result<(), VellumError> {
         let conn = self.lock()?;
-        let book = db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound {
-            id: book_id,
-        })?;
+        let book =
+            db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound { id: book_id })?;
         if delete_cover {
             if let Some(cover) = &book.cover_path {
                 // Purgeable cache: a missing file is fine.
@@ -185,9 +179,7 @@ impl VellumLibrary {
             0.0
         };
         let conn = self.lock()?;
-        db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound {
-            id: book_id,
-        })?;
+        db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound { id: book_id })?;
         db::upsert_progress(&conn, book_id, &location, percent, now_millis())
     }
 
@@ -203,9 +195,7 @@ impl VellumLibrary {
     /// Forget reading progress for a book ("mark as unread").
     pub fn clear_progress(&self, book_id: i64) -> std::result::Result<(), VellumError> {
         let conn = self.lock()?;
-        db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound {
-            id: book_id,
-        })?;
+        db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound { id: book_id })?;
         db::delete_progress(&conn, book_id)
     }
 
@@ -221,9 +211,8 @@ impl VellumLibrary {
         extension: String,
     ) -> std::result::Result<String, VellumError> {
         let conn = self.lock()?;
-        let book = db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound {
-            id: book_id,
-        })?;
+        let book =
+            db::get_book(&conn, book_id)?.ok_or(VellumError::BookNotFound { id: book_id })?;
         let ext = sanitize_ext(&extension);
         let new_path = self.covers_dir.join(format!("{book_id}.{ext}"));
 

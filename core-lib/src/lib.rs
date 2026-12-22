@@ -67,13 +67,13 @@ pub fn extract_pdf_metadata(
 /// Desktop convenience: detect the format from the file extension, read the
 /// file and extract its metadata in one call.
 #[uniffi::export]
-pub fn extract_metadata_from_path(
-    path: String,
-) -> std::result::Result<BookMetadata, VellumError> {
+pub fn extract_metadata_from_path(path: String) -> std::result::Result<BookMetadata, VellumError> {
     let format = metadata::detect_format(&path)
         .ok_or_else(|| VellumError::UnsupportedFormat { path: path.clone() })?;
-    let bytes = std::fs::read(&path)
-        .map_err(|e| VellumError::Io { path: path.clone(), message: e.to_string() })?;
+    let bytes = std::fs::read(&path).map_err(|e| VellumError::Io {
+        path: path.clone(),
+        message: e.to_string(),
+    })?;
     match format {
         BookFormat::Pdf => metadata::pdf::extract(&bytes, &path),
         BookFormat::Epub => metadata::epub::extract(&bytes, &path),

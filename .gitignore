@@ -31,3 +31,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Logo design experiments (not shipped)
+.logo-design/
+.logo-desing/

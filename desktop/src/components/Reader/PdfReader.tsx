@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Book } from "../../lib/types";
 import { readBookFile } from "../../lib/tauri";
+import { formatError } from "../../lib/format";
 import { pdfjsLib, type PDFDocumentProxy } from "../../readers/pdfSetup";
 import {
   ProgressSaver,
@@ -73,9 +74,7 @@ export function PdfReader({ book, onBack }: Props) {
         const message =
           e instanceof Error && e.name === "PasswordException"
             ? "This PDF is password-protected. Vellum only opens unencrypted files."
-            : e instanceof Error
-              ? e.message
-              : "Could not open this PDF.";
+            : formatError(e);
         setState({ phase: "error", message });
       }
     })();
@@ -166,6 +165,20 @@ export function PdfReader({ book, onBack }: Props) {
     };
   }, [state, pageNum, zoom]);
 
+  // Flush pending progress before leaving, so the library refresh that
+  // follows the unmount cannot race (and lose) the last page turn.
+  const handleBack = useCallback(async () => {
+    await saverRef.current?.flush();
+    onBack();
+  }, [onBack]);
+
+  // Best-effort final flush if the window is closed mid-reading.
+  useEffect(() => {
+    const onUnload = () => void saverRef.current?.flush();
+    window.addEventListener("beforeunload", onUnload);
+    return () => window.removeEventListener("beforeunload", onUnload);
+  }, []);
+
   // ---- Keyboard -----------------------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -220,7 +233,7 @@ export function PdfReader({ book, onBack }: Props) {
     <ReaderShell
       title={book.title}
       subtitle={`PDF${totalPages ? ` · ${totalPages} pages` : ""}`}
-      onBack={onBack}
+      onBack={() => void handleBack()}
       actions={actions}
     >
       {state.phase === "loading" && (
