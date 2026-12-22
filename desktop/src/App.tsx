@@ -4,7 +4,14 @@
  * Layout (Apple HIG): sidebar + toolbar + virtualized cover grid, with the
  * reader replacing the whole content area when a book is open.
  */
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { listen } from "@tauri-apps/api/event";
 import type { Book } from "./lib/types";
 import { bookFileExists } from "./lib/tauri";
@@ -19,8 +26,16 @@ import { BookContextMenu, type ContextMenuState } from "./components/BookContext
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { LocateFileDialog } from "./components/LocateFileDialog";
 import { Toasts } from "./components/Toasts";
-import { PdfReader } from "./components/Reader/PdfReader";
-import { EpubReader } from "./components/Reader/EpubReader";
+// Readers (and their pdf.js / epub.js engines) load on first open, keeping
+// the library shell's startup bundle small.
+const PdfReader = lazy(() =>
+  import("./components/Reader/PdfReader").then((m) => ({ default: m.PdfReader })),
+);
+const EpubReader = lazy(() =>
+  import("./components/Reader/EpubReader").then((m) => ({
+    default: m.EpubReader,
+  })),
+);
 
 type View = { kind: "library" } | { kind: "reader"; book: Book };
 
@@ -134,10 +149,20 @@ function Shell() {
 
   // ---- Render -------------------------------------------------------------
   if (view.kind === "reader") {
-    return view.book.format === "pdf" ? (
-      <PdfReader book={view.book} onBack={exitReader} />
-    ) : (
-      <EpubReader book={view.book} onBack={exitReader} />
+    return (
+      <Suspense
+        fallback={
+          <div className="flex h-full items-center justify-center">
+            <p className="text-[13px] text-ink-2">Opening…</p>
+          </div>
+        }
+      >
+        {view.book.format === "pdf" ? (
+          <PdfReader book={view.book} onBack={exitReader} />
+        ) : (
+          <EpubReader book={view.book} onBack={exitReader} />
+        )}
+      </Suspense>
     );
   }
 
