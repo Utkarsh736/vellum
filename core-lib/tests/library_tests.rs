@@ -572,3 +572,113 @@ fn library_update_book_path_rejects_collision_and_bad_input() {
     let re = lib.update_book_path(b.id, same.file_path.clone()).unwrap();
     assert_eq!(re.file_path, same.file_path);
 }
+
+// ===========================================================================
+// P0 journey: import → read → close → restart → resume (PDF and EPUB)
+// ===========================================================================
+
+#[test]
+fn restart_resume_pdf_and_epub_progress() {
+    let env = Env::new();
+    let (pdf_id, epub_id) = {
+        let lib = env.lib();
+        let pdf = lib
+            .add_book(
+                env.write_file(
+                    "resume.pdf",
+                    &build_pdf(Some("Resume PDF"), Some("Ada"), false),
+                ),
+                None,
+                None,
+            )
+            .unwrap();
+        let epub = lib.add_book(env.write_epub_fixture("resume.epub"), None, None).unwrap();
+        lib.update_progress(pdf.id, "pdf:page=7/40".to_string(), 0.175)
+            .unwrap();
+        lib.update_progress(epub.id, "epub:cfi=/6/4!/4/2".to_string(), 0.35)
+            .unwrap();
+        (pdf.id, epub.id)
+        // `lib` drops here — app restart.
+    };
+
+    let lib = env.lib();
+    let pdf = lib.get_book(pdf_id).unwrap().expect("pdf after restart");
+    assert_eq!(pdf.title, "Resume PDF");
+    assert_eq!(pdf.last_read_location.as_deref(), Some("pdf:page=7/40"));
+    assert!((pdf.progress_percent.unwrap() - 0.175).abs() < 1e-9);
+    assert!(lib.book_file_exists(&pdf));
+
+    let epub = lib.get_book(epub_id).unwrap().expect("epub after restart");
+    assert_eq!(epub.last_read_location.as_deref(), Some("epub:cfi=/6/4!/4/2"));
+    assert!((epub.progress_percent.unwrap() - 0.35).abs() < 1e-9);
+    assert!(lib.book_file_exists(&epub));
+}
+
+#[test]
+fn corrupt_pdf_and_epub_imports_leave_no_partial_entry() {
+    let env = Env::new();
+    let lib = env.lib();
+
+    let bad_epub = env.write_file("bad.epub", b"not a zip at all");
+    assert!(matches!(
+        lib.add_book(bad_epub, None, None),
+        Err(VellumError::CorruptFile { .. })
+    ));
+
+    let bad_pdf = env.write_file("bad.pdf", b"%PDF-1.7 garbage");
+    assert!(matches!(
+        lib.add_book(bad_pdf, None, None),
+        Err(VellumError::CorruptFile { .. })
+    ));
+
+    assert!(lib.get_library().unwrap().is_empty());
+}
+
+#[test]
+fn remove_book_keeps_original_file_on_disk() {
+    let env = Env::new();
+    let lib = env.lib();
+    let path = env.write_epub_fixture("keep-me.epub");
+    let bytes_before = fs::read(&path).unwrap();
+    let book = lib.add_book(path.clone(), None, None).unwrap();
+
+    lib.remove_book(book.id, true).unwrap();
+
+    assert!(Path::new(&path).is_file());
+    assert_eq!(fs::read(&path).unwrap(), bytes_before);
+    assert!(lib.get_library().unwrap().is_empty());
+}
+
+#[test]
+fn moved_file_recovery_survives_restart() {
+    let env = Env::new();
+    let old_path = env.write_epub_fixture("before-move.epub");
+    let book_id = {
+        let lib = env.lib();
+        let book = lib.add_book(old_path.clone(), None, None).unwrap();
+        lib.update_progress(book.id, "epub:cfi=/6/8".to_string(), 0.6)
+            .unwrap();
+        book.id
+    };
+
+    // File moved on disk, then the app restarts.
+    let new_path = env.dir.join("after-move.epub");
+    fs::rename(&old_path, &new_path).unwrap();
+    let new_path = new_path.to_string_lossy().into_owned();
+
+    let lib = env.lib();
+    let book = lib.get_book(book_id).unwrap().unwrap();
+    assert!(!lib.book_file_exists(&book)); // stale path reported missing
+
+    let updated = lib.update_book_path(book.id, new_path.clone()).unwrap();
+    assert_eq!(updated.file_path, new_path);
+    assert_eq!(updated.last_read_location.as_deref(), Some("epub:cfi=/6/8"));
+    assert!(lib.book_file_exists(&updated));
+    drop(lib);
+
+    let lib = env.lib();
+    let reopened = lib.get_book(book_id).unwrap().unwrap();
+    assert_eq!(reopened.file_path, new_path);
+    assert_eq!(reopened.last_read_location.as_deref(), Some("epub:cfi=/6/8"));
+    assert!(lib.book_file_exists(&reopened));
+}
