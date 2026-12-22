@@ -49,7 +49,10 @@ fn get_book(book_id: i64, state: State<'_, AppState>) -> Result<Book, VellumErro
 }
 
 #[tauri::command]
-fn add_books(paths: Vec<String>, state: State<'_, AppState>) -> Result<AddBooksResult, VellumError> {
+fn add_books(
+    paths: Vec<String>,
+    state: State<'_, AppState>,
+) -> Result<AddBooksResult, VellumError> {
     let mut added = Vec::new();
     let mut skipped = Vec::new();
     let mut failed = Vec::new();

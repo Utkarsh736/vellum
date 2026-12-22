@@ -38,7 +38,9 @@ pub enum VellumError {
 
 impl From<rusqlite::Error> for VellumError {
     fn from(e: rusqlite::Error) -> Self {
-        VellumError::Database { message: e.to_string() }
+        VellumError::Database {
+            message: e.to_string(),
+        }
     }
 }
 

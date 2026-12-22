@@ -145,7 +145,8 @@ fn build_pdf(title: Option<&str>, author: Option<&str>, utf16: bool) -> Vec<u8> 
         "Pages" => lopdf::Object::Reference(pages_id)
     });
     doc.trailer.set("Info", lopdf::Object::Reference(info_id));
-    doc.trailer.set("Root", lopdf::Object::Reference(catalog_id));
+    doc.trailer
+        .set("Root", lopdf::Object::Reference(catalog_id));
 
     let mut out = Cursor::new(Vec::new());
     doc.save_to(&mut out).unwrap();
@@ -236,8 +237,7 @@ fn epub_missing_title_author_falls_back_to_filename() {
 
 #[test]
 fn corrupt_epub_is_rejected() {
-    let err =
-        extract_epub_metadata(vec![1, 2, 3, 4], "broken.epub".to_string()).unwrap_err();
+    let err = extract_epub_metadata(vec![1, 2, 3, 4], "broken.epub".to_string()).unwrap_err();
     assert!(matches!(err, VellumError::CorruptFile { .. }));
 }
 
@@ -335,7 +335,9 @@ fn library_book_by_path() {
 fn library_progress_upsert_and_join() {
     let env = Env::new();
     let lib = env.lib();
-    let book = lib.add_book(env.write_epub_fixture("progress.epub"), None, None).unwrap();
+    let book = lib
+        .add_book(env.write_epub_fixture("progress.epub"), None, None)
+        .unwrap();
 
     // No progress initially.
     assert!(lib.get_progress(book.id).unwrap().is_none());
@@ -363,7 +365,8 @@ fn library_progress_upsert_and_join() {
     // Out-of-range clamps to [0, 1]; NaN neutralizes to 0.
     lib.update_progress(book.id, "x".to_string(), 7.5).unwrap();
     assert!((lib.get_progress(book.id).unwrap().unwrap().percent - 1.0).abs() < 1e-9);
-    lib.update_progress(book.id, "x".to_string(), f64::NAN).unwrap();
+    lib.update_progress(book.id, "x".to_string(), f64::NAN)
+        .unwrap();
     assert_eq!(lib.get_progress(book.id).unwrap().unwrap().percent, 0.0);
 
     // Empty location rejected; unknown book rejected.
@@ -379,7 +382,12 @@ fn library_progress_upsert_and_join() {
     // "Mark as unread".
     lib.clear_progress(book.id).unwrap();
     assert!(lib.get_progress(book.id).unwrap().is_none());
-    assert!(lib.get_book(book.id).unwrap().unwrap().last_read_location.is_none());
+    assert!(lib
+        .get_book(book.id)
+        .unwrap()
+        .unwrap()
+        .last_read_location
+        .is_none());
 }
 
 #[test]
@@ -465,7 +473,9 @@ fn library_android_saf_flow() {
     // metadata first; the core only stores the record under the SAF URI.
     let bytes = build_epub(&opf_epub3(Some("SAF Book"), Some("K. Tanaka")));
     let meta = extract_epub_metadata(bytes, "saf-book.epub".to_string()).unwrap();
-    let uri = "content://com.android.externalstorage.documents/document/primary%3ABooks%2Fsaf-book.epub".to_string();
+    let uri =
+        "content://com.android.externalstorage.documents/document/primary%3ABooks%2Fsaf-book.epub"
+            .to_string();
 
     let book = lib.add_book(uri.clone(), Some(meta), None).unwrap();
     assert_eq!(book.file_path, uri);
@@ -499,9 +509,7 @@ fn library_set_cover_for_pdf() {
 
     // The frontend renders page 1 and hands the bytes back.
     let fake_png = vec![0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
-    let cover_path = lib
-        .set_cover(book.id, fake_png, "png".to_string())
-        .unwrap();
+    let cover_path = lib.set_cover(book.id, fake_png, "png".to_string()).unwrap();
     assert!(cover_path.ends_with(".png"));
     assert!(Path::new(&cover_path).is_file());
 
@@ -520,7 +528,8 @@ fn library_update_book_path_keeps_progress_and_cover() {
 
     let old_path = env.write_epub_fixture("original.epub");
     let book = lib.add_book(old_path, None, None).unwrap();
-    lib.update_progress(book.id, "epub:cfi=/6/4".to_string(), 0.42).unwrap();
+    lib.update_progress(book.id, "epub:cfi=/6/4".to_string(), 0.42)
+        .unwrap();
 
     // The file "moved" on disk; the user picked the new location.
     let new_path = env.write_file(
@@ -542,11 +551,10 @@ fn library_update_book_path_rejects_collision_and_bad_input() {
     let env = Env::new();
     let lib = env.lib();
 
-    let a = lib.add_book(env.write_epub_fixture("a.epub"), None, None).unwrap();
-    let b_path = env.write_file(
-        "b.epub",
-        &build_epub(&opf_epub2(Some("Second"), None)),
-    );
+    let a = lib
+        .add_book(env.write_epub_fixture("a.epub"), None, None)
+        .unwrap();
+    let b_path = env.write_file("b.epub", &build_epub(&opf_epub2(Some("Second"), None)));
     let b = lib.add_book(b_path.clone(), None, None).unwrap();
 
     // Pointing book A at book B's path would break the UNIQUE constraint.
@@ -592,7 +600,9 @@ fn restart_resume_pdf_and_epub_progress() {
                 None,
             )
             .unwrap();
-        let epub = lib.add_book(env.write_epub_fixture("resume.epub"), None, None).unwrap();
+        let epub = lib
+            .add_book(env.write_epub_fixture("resume.epub"), None, None)
+            .unwrap();
         lib.update_progress(pdf.id, "pdf:page=7/40".to_string(), 0.175)
             .unwrap();
         lib.update_progress(epub.id, "epub:cfi=/6/4!/4/2".to_string(), 0.35)
@@ -609,7 +619,10 @@ fn restart_resume_pdf_and_epub_progress() {
     assert!(lib.book_file_exists(&pdf));
 
     let epub = lib.get_book(epub_id).unwrap().expect("epub after restart");
-    assert_eq!(epub.last_read_location.as_deref(), Some("epub:cfi=/6/4!/4/2"));
+    assert_eq!(
+        epub.last_read_location.as_deref(),
+        Some("epub:cfi=/6/4!/4/2")
+    );
     assert!((epub.progress_percent.unwrap() - 0.35).abs() < 1e-9);
     assert!(lib.book_file_exists(&epub));
 }
@@ -679,6 +692,9 @@ fn moved_file_recovery_survives_restart() {
     let lib = env.lib();
     let reopened = lib.get_book(book_id).unwrap().unwrap();
     assert_eq!(reopened.file_path, new_path);
-    assert_eq!(reopened.last_read_location.as_deref(), Some("epub:cfi=/6/8"));
+    assert_eq!(
+        reopened.last_read_location.as_deref(),
+        Some("epub:cfi=/6/8")
+    );
     assert!(lib.book_file_exists(&reopened));
 }
