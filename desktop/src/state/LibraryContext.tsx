@@ -39,13 +39,22 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 const BOOK_EXTENSIONS = /\.(pdf|epub)$/i;
 
+/**
+ * Cap on simultaneous PDF cover renders. Each job reads the whole book file
+ * into memory and rasterizes page 1, so importing many PDFs at once should
+ * queue instead of thrashing.
+ */
+const MAX_CONCURRENT_COVERS = 2;
+
 let toastSeq = 1;
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const [books, setBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const coverJobs = useRef(new Set<number>()); // book ids queued for cover render
+  const coverJobs = useRef(new Set<number>()); // book ids queued/running for cover render
+  const coverQueue = useRef<Array<() => Promise<void>>>([]);
+  const activeCovers = useRef(0);
 
   const pushToast = useCallback(
     (message: string, tone: Toast["tone"] = "info") => {
@@ -79,10 +88,23 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
    * PDFs carry no embedded cover — render page 1 via pdf.js and hand the
    * bytes to the core (privacy: the thumbnail lives in the OS cache dir).
    */
-  const renderPdfCover = useCallback(
+  /** Start queued cover jobs while slots are free. */
+  const pumpCoverQueue = useCallback(() => {
+    while (
+      activeCovers.current < MAX_CONCURRENT_COVERS &&
+      coverQueue.current.length > 0
+    ) {
+      const job = coverQueue.current.shift()!;
+      activeCovers.current++;
+      void job().finally(() => {
+        activeCovers.current--;
+        pumpCoverQueue();
+      });
+    }
+  }, []);
+
+  const generatePdfCover = useCallback(
     async (book: Book) => {
-      if (coverJobs.current.has(book.id)) return;
-      coverJobs.current.add(book.id);
       try {
         // Reuse the shared pdf.js setup (worker already configured there)
         // instead of re-importing and re-configuring pdfjs-dist here.
@@ -121,11 +143,26 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         }
       } catch {
         /* cover generation is best-effort */
-      } finally {
-        coverJobs.current.delete(book.id);
       }
     },
     [onBookChanged],
+  );
+
+  /** Queue a cover job (deduped by book id, capped by MAX_CONCURRENT_COVERS). */
+  const renderPdfCover = useCallback(
+    (book: Book) => {
+      if (coverJobs.current.has(book.id)) return;
+      coverJobs.current.add(book.id);
+      coverQueue.current.push(async () => {
+        try {
+          await generatePdfCover(book);
+        } finally {
+          coverJobs.current.delete(book.id);
+        }
+      });
+      pumpCoverQueue();
+    },
+    [generatePdfCover, pumpCoverQueue],
   );
 
   const addFromPaths = useCallback(
