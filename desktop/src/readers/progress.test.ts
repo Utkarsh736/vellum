@@ -92,4 +92,47 @@ describe("ProgressSaver", () => {
 
     await expect(saver.flush()).resolves.toBeUndefined();
   });
+
+  it("notifies once per failure episode, retains payload and retries", async () => {
+    const onSaveError = vi.fn();
+    const onSaveSuccess = vi.fn();
+    updateProgressMock
+      .mockRejectedValueOnce(new Error("ipc down"))
+      .mockRejectedValueOnce(new Error("ipc still down"));
+    const saver = new ProgressSaver(1, { onSaveError, onSaveSuccess });
+
+    saver.save(0.1, "pdf:page=1");
+    await saver.flush();
+    expect(onSaveError).toHaveBeenCalledTimes(1);
+    expect(saver.pending).toBe(true); // retained for retry
+
+    // Second failed attempt: no repeat notification.
+    await saver.flush();
+    expect(onSaveError).toHaveBeenCalledTimes(1);
+    expect(updateProgressMock).toHaveBeenLastCalledWith(1, "pdf:page=1", 0.1);
+
+    // Recovery: retained payload saves, success notified once.
+    await saver.flush();
+    expect(updateProgressMock).toHaveBeenCalledTimes(3);
+    expect(onSaveSuccess).toHaveBeenCalledTimes(1);
+    expect(saver.pending).toBe(false);
+  });
+
+  it("does not clobber a newer save with a retained failed payload", async () => {
+    let rejectFirst!: (e: Error) => void;
+    updateProgressMock.mockImplementationOnce(
+      () => new Promise<void>((_, reject) => (rejectFirst = reject)),
+    );
+    const saver = new ProgressSaver(1);
+    saver.save(0.1, "pdf:page=1");
+    const flushing = saver.flush();
+    saver.save(0.5, "pdf:page=5"); // newer value lands while write in flight
+    await Promise.resolve(); // let the chained write start (executor runs)
+    rejectFirst(new Error("ipc down"));
+    await flushing;
+
+    // Next flush writes the newer value, not the failed older one.
+    await saver.flush();
+    expect(updateProgressMock).toHaveBeenLastCalledWith(1, "pdf:page=5", 0.5);
+  });
 });

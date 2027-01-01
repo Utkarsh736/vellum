@@ -13,6 +13,7 @@ import ePub, { type Book, type Rendition, type RelocatedLocation } from "epubjs"
 import type { Book as BookRecord } from "../../lib/types";
 import { readBookFile } from "../../lib/tauri";
 import { formatError } from "../../lib/format";
+import { useLibrary } from "../../state/LibraryContext";
 import {
   ProgressSaver,
   decodeLocation,
@@ -49,6 +50,8 @@ export function EpubReader({ book, onBack }: Props) {
   const [dark] = useState(
     () => document.documentElement.classList.contains("dark"),
   );
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { pushToast } = useLibrary();
 
   const hostRef = useRef<HTMLDivElement | null>(null);
   const renditionRef = useRef<Rendition | null>(null);
@@ -76,7 +79,16 @@ export function EpubReader({ book, onBack }: Props) {
   // ---- Boot ---------------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
-    const saver = new ProgressSaver(book.id);
+    const saver = new ProgressSaver(book.id, {
+      onSaveError: () => {
+        setSaveFailed(true);
+        pushToast(
+          "Couldn't save reading progress — Vellum will keep retrying",
+          "danger",
+        );
+      },
+      onSaveSuccess: () => setSaveFailed(false),
+    });
     saverRef.current = saver;
 
     (async () => {
@@ -215,7 +227,7 @@ export function EpubReader({ book, onBack }: Props) {
   return (
     <ReaderShell
       title={book.title}
-      subtitle={`${book.author ?? "Unknown author"} · EPUB`}
+      subtitle={`${book.author ?? "Unknown author"} · EPUB${saveFailed ? " · progress not saving" : ""}`}
       onBack={() => void handleBack()}
       actions={actions}
     >

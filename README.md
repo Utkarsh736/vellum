@@ -54,7 +54,9 @@ npm run tauri dev          # development
 npm run tauri build        # production bundle (.dmg / AppImage / .deb / etc.)
 ```
 
-See [desktop/README.md](desktop/README.md) for platform packages and privacy notes.
+On Linux you also need the WebKitGTK/GTK dev packages — see
+[desktop/README.md](desktop/README.md) for the exact `apt` line, platform
+packages, and privacy notes.
 
 ### Android
 
@@ -78,6 +80,8 @@ See [android/README.md](android/README.md) for UniFFI regeneration and SAF detai
 | [docs/READING_ENGINE.md](docs/READING_ENGINE.md) | Progress, locators, debounce |
 | [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md) | WCAG, keyboard, TalkBack |
 | [core-lib/README.md](core-lib/README.md) | Core API reference |
+| [CHANGELOG.md](CHANGELOG.md) | Release notes and unreleased changes |
+| [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) | Pre-release (P0) checklist |
 
 ## License
 

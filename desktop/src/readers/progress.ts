@@ -55,13 +55,24 @@ export function decodeLocation(
  * newest payload always wins — `latest` holds the most recent value and any
  * in-flight stale write is followed by an immediate re-save.
  */
+export interface ProgressSaverCallbacks {
+  /** Fired once when entering a failed state (not on every failed retry). */
+  onSaveError?: () => void;
+  /** Fired once when a save succeeds again after failures. */
+  onSaveSuccess?: () => void;
+}
+
 export class ProgressSaver {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private inFlight: Promise<void> = Promise.resolve();
   private latest: { location: string; percent: number } | null = null;
   private closed = false;
+  private errorNotified = false;
 
-  constructor(private readonly bookId: number) {}
+  constructor(
+    private readonly bookId: number,
+    private readonly callbacks: ProgressSaverCallbacks = {},
+  ) {}
 
   /** Called by readers on every displayed change. */
   save(percent: number, location: string): void {
@@ -80,15 +91,25 @@ export class ProgressSaver {
     const payload = this.latest;
     if (!payload) return this.inFlight;
     this.latest = null;
-    // Chain writes to keep them ordered; a rejection surfaces on flush()
-    // but never breaks the chain for the *next* save.
-    this.inFlight = this.inFlight.then(() =>
-      updateProgress(this.bookId, payload.location, payload.percent).catch(
-        () => {
-          /* best-effort: progress is non-critical data */
-        },
-      ),
-    );
+    // Chain writes to keep them ordered. Failures never reject flush()
+    // (reading continues), but the payload is retained for the next
+    // save/flush to retry, and the UI is told once per failure episode.
+    this.inFlight = this.inFlight.then(async () => {
+      try {
+        await updateProgress(this.bookId, payload.location, payload.percent);
+        if (this.errorNotified) {
+          this.errorNotified = false;
+          this.callbacks.onSaveSuccess?.();
+        }
+      } catch {
+        if (!this.errorNotified) {
+          this.errorNotified = true;
+          this.callbacks.onSaveError?.();
+        }
+        // Retain for retry unless a newer save already replaced it.
+        if (this.latest == null) this.latest = payload;
+      }
+    });
     return this.inFlight;
   }
 
