@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Book } from "../../lib/types";
 import { readBookFile } from "../../lib/tauri";
 import { formatError } from "../../lib/format";
+import { useLibrary } from "../../state/LibraryContext";
 import { pdfjsLib, type PDFDocumentProxy } from "../../readers/pdfSetup";
 import {
   ProgressSaver,
@@ -39,6 +40,8 @@ export function PdfReader({ book, onBack }: Props) {
   // Container width in px — bump (debounced) on resize so the fit-width
   // render effect below re-runs when the window/container changes size.
   const [containerWidth, setContainerWidth] = useState(0);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const { pushToast } = useLibrary();
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -49,7 +52,16 @@ export function PdfReader({ book, onBack }: Props) {
   // ---- Load document ------------------------------------------------------
   useEffect(() => {
     let cancelled = false;
-    const saver = new ProgressSaver(book.id);
+    const saver = new ProgressSaver(book.id, {
+      onSaveError: () => {
+        setSaveFailed(true);
+        pushToast(
+          "Couldn't save reading progress — Vellum will keep retrying",
+          "danger",
+        );
+      },
+      onSaveSuccess: () => setSaveFailed(false),
+    });
     saverRef.current = saver;
 
     (async () => {
@@ -260,7 +272,7 @@ export function PdfReader({ book, onBack }: Props) {
   return (
     <ReaderShell
       title={book.title}
-      subtitle={`PDF${totalPages ? ` · ${totalPages} pages` : ""}`}
+      subtitle={`PDF${totalPages ? ` · ${totalPages} pages` : ""}${saveFailed ? " · progress not saving" : ""}`}
       onBack={() => void handleBack()}
       actions={actions}
     >
