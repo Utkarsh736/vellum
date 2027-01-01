@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><title>Vellum logo</title><rect width="256" height="256" rx="57.6" fill="#7C3AED"/><g transform="translate(22.14 20.33) scale(0.827)" fill="#FFFFFF">
+  <title id="title">Vellum — Folded initial small-size cut</title>
+  <!-- Simplified heavy geometry for favicon and small app-icon use; optical centre is intentional. -->
+  <path fill="#FFFFFF" d="M96 216L32 32H80L128 160L176 32H200L224 56L144 216Z"/>
+</g></svg>
