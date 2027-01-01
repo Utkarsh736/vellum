@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!--
+    Vellum landing page. Kind: software (reading app for desktop and Android).
+    Deal: brand palette from .logo-design/v3/kit/guidelines.md and the app Paper
+    tokens. Paper #F7F7F8 ground, Ink #111111 text, Vellum Violet #7C3AED used
+    only where the brand uses it (logo, progress fills, focus, small accents).
+    No gradients, no decorative cards. Type: Montserrat display, Roboto body,
+    PT Mono for file paths and figures, Georgia for the reading sample.
+  -->
+  <title>Vellum — Private PDF &amp; EPUB Reader</title>
+  <meta name="description" content="Vellum is a private, offline-first PDF and EPUB reader for desktop and Android. Your files stay on your device. No account, no telemetry, no network permission on Android.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#7C3AED">
+  <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <meta property="og:title" content="Vellum — Private PDF &amp; EPUB Reader">
+  <meta property="og:description" content="Your library. Your reading. Your device. A private, offline-first PDF and EPUB reader for desktop and Android.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="assets/icons/icon-512.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="#top" aria-label="Vellum home">
+        <img src="assets/logo/vellum-horizontal.svg" alt="Vellum" width="800" height="256">
+      </a>
+      <nav class="site-nav" id="site-nav" aria-label="Page sections">
+        <a href="#library">Library</a>
+        <a href="#reading">Reading</a>
+        <a href="#platforms">Desktop &amp; Android</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#build">Build</a>
+      </nav>
+      <a class="btn btn-ink header-cta" href="https://github.com/Utkarsh736/vellum">Get the source</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy" data-enter>
+          <p class="hero-lede">A private PDF and EPUB reader for desktop and Android.</p>
+          <h1 id="hero-title">Your library.<br>Your reading.<br>Your device.</h1>
+          <p class="hero-sub">Open the books already on your device and read them there. Vellum asks for no account, sends no files anywhere, and leaves every book in the folder you chose.</p>
+          <div class="hero-actions">
+            <a class="btn btn-ink" href="#build">Build Vellum for desktop</a>
+            <a class="btn btn-ghost" href="https://github.com/Utkarsh736/vellum/blob/main/docs/PRIVACY.md">Read the privacy notes</a>
+          </div>
+          <ul class="fact-row">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No network permission on Android</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No telemetry, no account</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4.5 12.5 5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Files stay in place</li>
+          </ul>
+        </div>
+
+        <div class="app-frame" data-enter role="img" aria-label="Recreation of the Vellum desktop library. A sidebar lists Library, Reading and Finished. A cover grid shows PDF and EPUB books with reading progress.">
+          <div class="app-body" aria-hidden="true">
+            <aside class="app-sidebar">
+              <p class="app-wordmark">Vellum</p>
+              <p class="app-tagline">PDF · EPUB · Offline</p>
+              <ul class="app-nav">
+                <li class="is-selected"><span>Library</span><span class="app-count">6</span></li>
+                <li><span>Reading</span><span class="app-count">2</span></li>
+                <li><span>Finished</span><span class="app-count">1</span></li>
+              </ul>
+              <p class="app-side-foot">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.4 2.9 8.3 7 9.5 4.1-1.2 7-5.1 7-9.5V5.8z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+                <span>100% offline · no telemetry · no network access</span>
+              </p>
+            </aside>
+            <div class="app-main">
+              <div class="app-toolbar">
+                <span class="app-search">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  Search title or author…
+                </span>
+                <span class="app-toolbar-btn">Recently added</span>
+                <span class="app-toolbar-btn app-icon-btn"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg></span>
+                <span class="app-add-btn">+ Add Books</span>
+              </div>
+              <div class="app-grid">
+                <div class="mock-book">
+                  <div class="mock-cover cover-pdf"><span>PDF</span></div>
+                  <p class="mock-title">Pride and Prejudice</p>
+                  <p class="mock-author">Jane Austen</p>
+                  <div class="mock-progress"><span style="width:62%"></span></div>
+                </div>
+                <div class="mock-book">
+                  <div class="mock-cover cover-epub"><span>EPUB</span></div>
+                  <p class="mock-title">The Art of War</p>
+                  <p class="mock-author">Sun Tzu</p>
+                  <div class="mock-progress"><span style="width:18%"></span></div>
+                </div>
+                <div class="mock-book">
+                  <div class="mock-cover cover-pdf"><span>PDF</span></div>
+                  <p class="mock-title">A Modest Proposal</p>
+                  <p class="mock-author">Jonathan Swift</p>
+                </div>
+                <div class="mock-book">
+                  <div class="mock-cover cover-epub"><span>EPUB</span><em class="mock-finished">Finished</em></div>
+                  <p class="mock-title">The Great Gatsby</p>
+                  <p class="mock-author">F. Scott Fitzgerald</p>
+                </div>
+                <div class="mock-book">
+                  <div class="mock-cover cover-pdf"><span>PDF</span></div>
+                  <p class="mock-title">Meditations</p>
+                  <p class="mock-author">Marcus Aurelius</p>
+                </div>
+                <div class="mock-book">
+                  <div class="mock-cover cover-epub"><span>EPUB</span></div>
+                  <p class="mock-title">Dracula</p>
+                  <p class="mock-author">Bram Stoker</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Library -->
+    <section class="section" id="library" aria-labelledby="library-title">
+      <div class="wrap split">
+        <div class="split-copy">
+          <h2 id="library-title">Add a book. Leave the file where it is.</h2>
+          <p>Vellum builds a shelf from files you point it at. It reads the title and author from each file, draws a cover, and remembers where every book lives. The book itself stays in your folder.</p>
+          <ul class="detail-list">
+            <li><strong>Desktop.</strong> Drag PDF and EPUB files onto the window, or press <kbd>Ctrl</kbd>+<kbd>O</kbd> to open the file picker.</li>
+            <li><strong>Android.</strong> Pick files with the system picker. Vellum keeps permission to reopen them in place, so nothing gets copied into app storage.</li>
+            <li><strong>Search and sort.</strong> Find books by title or author. Sort by recently added, title, author, or progress.</li>
+            <li><strong>Bad files report themselves.</strong> A file that fails to import shows its own error. The rest of the batch still goes through.</li>
+            <li><strong>Removing an entry keeps your file.</strong> Vellum deletes the library record and its cached cover only.</li>
+            <li><strong>Moved a file?</strong> On desktop, point Vellum at the new location with Locate file. Your progress and cover stay attached to the book.</li>
+          </ul>
+        </div>
+        <div class="empty-state" aria-hidden="true">
+          <div class="empty-icon">
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 0 4 20.5z"/></svg>
+          </div>
+          <p class="empty-title">Your shelf is empty</p>
+          <p class="empty-body">Add PDF or EPUB files, drag them anywhere in this window, or use the button below. Books stay where they are on disk. Vellum never copies or uploads them.</p>
+          <p class="empty-note">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 5.8v5.4c0 4.4 2.9 8.3 7 9.5 4.1-1.2 7-5.1 7-9.5V5.8z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>
+            <span>Fully offline. No account, no telemetry, no network access.</span>
+          </p>
+          <span class="btn btn-ink empty-btn">Add your first book</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reading progress -->
+    <section class="section section-alt" id="reading" aria-labelledby="reading-title">
+      <div class="wrap split split-reverse">
+        <div class="reader-frame" role="img" aria-label="Recreation of the Vellum EPUB reader. The header shows the book title and author. The page shows serif book text.">
+          <div class="reader-body" aria-hidden="true">
+            <div class="reader-bar">
+              <span class="reader-back"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>Library</span>
+              <span class="reader-headtext">
+                <strong>Pride and Prejudice</strong>
+                <small>Jane Austen · EPUB</small>
+              </span>
+              <span class="reader-actions"><span>A−</span><span>A+</span></span>
+            </div>
+            <div class="reader-page">
+              <p class="reader-chapter">Chapter 1</p>
+              <p>It is a truth universally acknowledged, that a single man in possession of a good fortune, must be in want of a wife.</p>
+              <p>However little known the feelings or views of such a man may be on his first entering a neighbourhood, this truth is so well fixed in the minds of the surrounding families, that he is considered the rightful property of some one or other of their daughters.</p>
+              <p>“My dear Mr. Bennet,” said his lady to him one day, “have you heard that Netherfield Park is let at last?”</p>
+            </div>
+            <div class="reader-foot"><span>Chapter 1 of 61</span><span aria-hidden="true">·</span><span>Page saved on this device</span></div>
+          </div>
+        </div>
+        <div class="split-copy">
+          <h2 id="reading-title">Pick up where you left off.</h2>
+          <p>Every page you display updates your place. Vellum waits briefly while you turn pages, saves once, and writes that place to the library on your device. Close the book, quit the app, come back weeks later. The book opens at the same page.</p>
+          <ul class="detail-list">
+            <li><strong>PDF.</strong> Vellum stores the page number. Reopen the file and you land on that page.</li>
+            <li><strong>EPUB.</strong> Vellum stores your chapter location, so reflowed text still returns you to the same passage.</li>
+            <li><strong>Leaving the reader saves at once.</strong> The pending save flushes when you go back to the library.</li>
+            <li><strong>A failed save tells you.</strong> The reader bar shows “progress not saving” and Vellum retries on your next page turn.</li>
+          </ul>
+          <p class="keys-line"><kbd>←</kbd> <kbd>→</kbd> turn pages &nbsp;·&nbsp; <kbd>Esc</kbd> back to library &nbsp;·&nbsp; <kbd>+</kbd> <kbd>−</kbd> PDF zoom</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Platforms -->
+    <section class="section" id="platforms" aria-labelledby="platforms-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="platforms-title">Two apps, built for different rooms.</h2>
+          <p>Desktop gets a sidebar, a searchable cover grid, and keyboard shortcuts. Android gets a one-handed shelf, large touch targets, and TalkBack labels. Each install holds its own library on its own device. Vellum has no sync service.</p>
+        </div>
+        <div class="platform-grid">
+          <article class="platform-card">
+            <div class="platform-frame desktop-frame" aria-hidden="true">
+              <div class="frame-sidebar">
+                <p>Vellum</p>
+                <span class="frame-row is-selected">Library</span>
+                <span class="frame-row">Reading</span>
+                <span class="frame-row">Finished</span>
+              </div>
+              <div class="frame-covers">
+                <span class="frame-cover cover-pdf">PDF</span>
+                <span class="frame-cover cover-epub">EPUB</span>
+                <span class="frame-cover cover-pdf">PDF</span>
+                <span class="frame-cover cover-epub">EPUB</span>
+              </div>
+            </div>
+            <h3>Desktop</h3>
+            <p class="platform-stack">Tauri v2 · React · TypeScript</p>
+            <p>Sidebar sections for Library, Reading, and Finished. A virtualised cover grid for large collections. Drag and drop import, dark appearance, and PDF zoom from 0.5× to 4×.</p>
+            <p class="platform-note">Linux is the first supported OS in version 0.1.0. AppImage builds need WebKitGTK 4.1 on the host machine.</p>
+          </article>
+
+          <article class="platform-card">
+            <div class="platform-frame phone-frame" aria-hidden="true">
+              <div class="phone-bar"><span>Vellum</span><span class="phone-icons">Search&nbsp;&nbsp;+</span></div>
+              <div class="phone-chips"><span class="is-selected">All</span><span>Reading</span><span>Finished</span></div>
+              <div class="phone-covers">
+                <span class="frame-cover cover-epub">EPUB</span>
+                <span class="frame-cover cover-pdf">PDF</span>
+                <span class="frame-cover cover-pdf">PDF</span>
+                <span class="frame-cover cover-epub">EPUB</span>
+              </div>
+              <p class="phone-foot">100% offline · no permissions · no telemetry</p>
+            </div>
+            <h3>Android</h3>
+            <p class="platform-stack">Kotlin · Jetpack Compose · Material 3</p>
+            <p>Opens books in place through the Android file picker. PDF pages render with the system renderer. EPUB text size adjusts from the reader bar. Page turn buttons meet the 48dp touch target guidance.</p>
+            <p class="platform-note">Minimum Android 8 (API 26). The manifest requests no permissions at all.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="section section-dark" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="privacy-title">Private by design.</h2>
+          <p>The Android manifest lists no permissions. Android then blocks network sockets for the entire app, including its reader view. The desktop app carries a content security policy with no remote origins, and every font and reading engine ships inside the app. Nothing in either app needs a server to work.</p>
+        </div>
+        <div class="privacy-grid">
+          <div class="privacy-item">
+            <h3>Your files stay put</h3>
+            <p>Neither app copies a book into Vellum storage. Desktop reads the file from its original path. Android reads through the file permission you grant in the system picker.</p>
+          </div>
+          <div class="privacy-item">
+            <h3>The library record is small</h3>
+            <p>One local database holds two tables: book records (title, author, format, file path, cover path, date added) and reading progress (book, location, percent, time). No book text. No full-text index.</p>
+          </div>
+          <div class="privacy-item">
+            <h3>Covers live in the system cache</h3>
+            <p>Cover thumbnails sit in the operating system cache folder for the app. Your system may purge them at any time. Vellum then shows a PDF or EPUB placeholder instead.</p>
+          </div>
+          <div class="privacy-item">
+            <h3>Scripted book content stays off</h3>
+            <p>Both apps refuse scripted EPUB content. On Android the reader view also turns off local storage, database access, and file access. Android backup excludes the library database too.</p>
+          </div>
+        </div>
+        <p class="privacy-limits">Vellum controls its own storage and nothing else. Your file manager, your device backup settings, and any app you share a book with follow your settings and their rules. Vellum stores no account details, no identifiers, no logs, and no crash reports. You can audit each claim in the <a href="https://github.com/Utkarsh736/vellum/blob/main/docs/PRIVACY.md">privacy notes</a> and the source.</p>
+      </div>
+    </section>
+
+    <!-- Core -->
+    <section class="section" id="core" aria-labelledby="core-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="core-title">One Rust core. Two shells.</h2>
+          <p>Both apps share one Rust library for the database, file metadata, and the interface each shell calls. The desktop shell and the Android shell are separate programs written for their own platforms. A shared core keeps behaviour consistent. Each installation still stores its own library.</p>
+        </div>
+        <div class="core-diagram" aria-hidden="true">
+          <div class="core-box core-main">
+            <p class="core-name">vellum-core</p>
+            <p>Rust</p>
+            <ul>
+              <li>SQLite library</li>
+              <li>PDF &amp; EPUB metadata</li>
+              <li>Reading progress</li>
+              <li>UniFFI interface</li>
+            </ul>
+          </div>
+          <div class="core-links">
+            <span>calls the core</span>
+            <span>loads the core</span>
+          </div>
+          <div class="core-shells">
+            <div class="core-box">
+              <p class="core-name">Desktop shell</p>
+              <p>Tauri v2 · React · TypeScript · Tailwind</p>
+            </div>
+            <div class="core-box">
+              <p class="core-name">Android shell</p>
+              <p>Kotlin · Jetpack Compose · Material 3</p>
+            </div>
+          </div>
+        </div>
+        <div class="core-points">
+          <p><strong>Same locators on both apps.</strong> PDF progress stores a page number. EPUB progress stores a chapter location in the same format on desktop and Android.</p>
+          <p><strong>Same progress rules.</strong> Saves trigger on displayed pages, batch briefly, and flush when you leave the reader.</p>
+          <p><strong>Separate libraries.</strong> Copying a book file to a second device adds it as a new book there. Vellum keeps no shared state between devices.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Build -->
+    <section class="section section-alt" id="build" aria-labelledby="build-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="build-title">Build Vellum yourself.</h2>
+          <p>Version 0.1.0 is a release candidate. Linux is the first supported desktop OS. macOS and Windows installers are configured in the project and remain unverified on those systems. Android builds from source with the steps below. Signed installers are not published yet.</p>
+        </div>
+        <div class="build-grid">
+          <div class="build-card">
+            <h3>Desktop</h3>
+            <p>You need Rust 1.77 or later and Node.js 18 or later. On Linux, install the WebKitGTK and GTK development packages first. The exact <span class="mono">apt</span> line sits in <a href="https://github.com/Utkarsh736/vellum/blob/main/desktop/README.md">desktop/README.md</a>.</p>
+            <div class="code-block">
+              <button class="copy-btn" type="button" data-copy="desktop-build">Copy</button>
+              <pre id="desktop-build"><code>cd desktop
+npm install
+npm run tauri dev        # run in development
+npm run tauri build      # production installers</code></pre>
+            </div>
+            <p class="build-note">Installers land in <span class="mono">target/release/bundle/</span>: AppImage and deb on Linux, dmg on macOS, MSI or NSIS on Windows. The Linux AppImage does not bundle WebKitGTK. Run it on Ubuntu 24.04 or later, Fedora 40 or later, or Debian 13 or later.</p>
+          </div>
+          <div class="build-card">
+            <h3>Android</h3>
+            <p>You need JDK 17, the Android SDK (minimum API 26, target API 35) with the NDK, Rust, and cargo-ndk. Build the shared core first, from the repository root.</p>
+            <div class="code-block">
+              <button class="copy-btn" type="button" data-copy="android-build">Copy</button>
+              <pre id="android-build"><code>cargo install cargo-ndk
+rustup target add aarch64-linux-android x86_64-linux-android
+./scripts/build-android-core.sh
+
+cd android
+./gradlew :app:assembleDebug</code></pre>
+            </div>
+            <p class="build-note">The build script places the native core library for arm64 phones and x86_64 emulators. Open <span class="mono">android/</span> in Android Studio if you prefer the IDE.</p>
+          </div>
+        </div>
+        <div class="build-links">
+          <a class="btn btn-ink" href="https://github.com/Utkarsh736/vellum">View the source on GitHub</a>
+          <a class="btn btn-ghost" href="https://github.com/Utkarsh736/vellum/blob/main/CHANGELOG.md">Read the changelog</a>
+        </div>
+        <p class="build-tests">Developers can run the shared core tests on their own with <span class="mono">cargo test</span> inside <span class="mono">core-lib/</span>. The repository README lists the full setup.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <img class="footer-logo" src="assets/logo/vellum-horizontal.svg" alt="Vellum" width="800" height="256">
+      <nav aria-label="Footer">
+        <a href="#library">Library</a>
+        <a href="#reading">Reading</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#build">Build</a>
+        <a href="https://github.com/Utkarsh736/vellum">GitHub</a>
+      </nav>
+      <p>Version 0.1.0 · Released under the MIT licence. Fonts ship under their OFL licences.</p>
+    </div>
+  </footer>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
